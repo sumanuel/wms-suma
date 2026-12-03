@@ -39,7 +39,7 @@
 Ordenado por el efecto en la operación diaria (a mi criterio; conviene validarlo con quien usa el sistema):
 
 1. ~~**Alta y edición de usuarios y perfiles en pantalla**~~ — **Hecho** (plan 11.30). _(Seguridad)_
-2. **Maestros que alimentan reglas ya migradas pero no tienen pantalla** — **Zonas** y **zonas por empleado**, **ciudades DANE**, **motivos de rechazo**, **empleados**, **valores fijos por empaque** y **orden de ruta / bloqueo de ubicación**. El picking y el despacho ya los usan o los necesitan. _(Bodegas, Terceros, Cajas)_
+2. **Maestros sin pantalla** — **Hecho el 2026-12-02 (plan 11.31):** ciudades DANE, empleados, costos por empaque, orden de ruta y bloqueo de ubicación. **Pendiente:** zonas y zonas por empleado (clave compuesta, sin maestro propio) y motivos de rechazo (no hay tabla de motivos; va con la calidad del lote). _(Bodegas, Terceros, Cajas)_
 3. **Calidad del lote: quién autorizó y por qué se rechazó** — El historial no guarda usuario ni motivo; además falta liberar por rango de cajas y el alta/edición manual de un lote. _(Inventario)_
 4. **Trazabilidad de una caja** — El movimiento se registra pero no se puede consultar la historia de una caja ni de un lote por referencia. _(Inventario)_
 5. **Registro sanitario, vigencia (días proveedor/CEDI) y volumetría del artículo** — Existen las columnas; no hay pantalla. Afectan el recibo (vida útil mínima) y la capacidad de las cajas. _(Artículos)_
@@ -121,8 +121,8 @@ Ordenado por el efecto en la operación diaria (a mi criterio; conviene validarl
 | frmCoordenadasUbicacion (t_ins_coordenadas) | Posición X y Z | Posición X · Posición Z | ✅ |  |
 | frmCoordenadasUbicacion (t_ins_coordenadas) | Capacidad cúbica y de peso | Capacidad cúbica · Capacidad de peso | ✅ |  |
 | frmCoordenadasUbicacion (t_ins_coordenadas) | Distancia al punto de referencia, Prioridad de rotación, Tipo de producto | Distancia al punto · Prioridad de rotación · Tipo de producto | ✅ |  |
-| frmCoordenadasUbicacion | Orden de ruta de picking (`nro`, `orden`) | — | ❌ | El picking ordena por esa ruta; hoy solo se puede cambiar por importación/base de datos, no en pantalla. |
-| frmAsignacionUbicacionxCaja | Bloquear ubicación (`seleccion`) | — | ❌ | La web respeta el bloqueo al sugerir/pickear pero no hay dónde marcarlo. |
+| frmCoordenadasUbicacion | Orden de ruta de picking (`nro`, `orden`) | Campo «Orden en la ruta de picking» de la ubicación | ✅ | Hecho el 2026-12-02. |
+| frmAsignacionUbicacionxCaja | Bloquear ubicación (`seleccion`) | Campo «Bloqueada» de la ubicación | ✅ | Hecho el 2026-12-02. |
 | frmCoordenadasUbicacion | Cara, centro, túnel, SLT, ocupación (campos del mapa 3D) | — | ➖ | Solo los usa el mapa gráfico. |
 | DatosZona / t_ins_mapas_wms | Zona: bodega, código de zona, descripción, imagen, «es zona final» | La zona es solo un texto de la ubicación | ❌ | No hay maestro de zonas. |
 | frmMUbicacionesEan / frm_Movil_AlmacenaUbicacionesFijas | EAN y ubicaciones fijas 1 a 5 | Código de barras del artículo · Ubicación 1…5 | ✅ |  |
@@ -163,8 +163,8 @@ Ordenado por el efecto en la operación diaria (a mi criterio; conviene validarl
 | t_clientes_direcciones | Es proveedor activo, se puede facturar, observaciones | Es proveedor activo · Se puede facturar · Observaciones | ✅ |  |
 | t_clientes_direcciones | Preferencia de despacho (prefdespacho), tipo de proveedor (tipoprov), promotor, requiere orden de compra, cobra seguro de transporte | — | ⚠️ | Algunos afectan el despacho; no hay pantalla. |
 | t_clientes_direcciones | Impuestos, retenciones, lista de precios, cuenta contable, moneda de facturación (ivac, rtfte, lprecio, puc…) | — | ➖ | Contabilidad/ERP. |
-| frmCCiudades | Ciudades y departamentos DANE (código, nombre) | Ciudad y departamento como texto libre | ❌ | Sin maestro de ciudades; la guía deja vacío el código de la ciudad de destino. |
-| frmCEmpleados / templeados | Empleado: nombre, apellidos, cédula, teléfono, turno, área, estado… | El pickeador/empacador se escribe como texto | ❌ | No hay maestro de empleados; los usuarios del sistema son otra cosa (ver Seguridad). |
+| frmCCiudades | Ciudades y departamentos DANE (código, nombre) | Maestro «Ciudades» (código DANE, ciudad, departamento) | ⚠️ | Hecho el 2026-12-02; la guía aún no toma el código DANE de este maestro. |
+| frmCEmpleados / templeados | Empleado: nombre, apellidos, cédula, teléfono, turno, área, estado… | Maestro «Empleados» (nombre, apellidos, cédula, teléfono, dirección, área, turno, ingreso, activo) | ⚠️ | Hecho el 2026-12-02; nómina y salud no se migran. El pickeador sigue siendo texto en el picking. |
 
 <a id="cajas"></a>
 ### Tipos de caja, costos fijos y transporte
@@ -177,7 +177,7 @@ Ordenado por el efecto en la operación diaria (a mi criterio; conviene validarl
 |---|---|---|:-:|---|
 | FrmMTiposDeCaja | Tipo de caja, descripción, peso, alto, ancho, largo, volumen | Código · Descripción · Peso · Alto · Ancho · Largo · Volumen (y Factor) | ✅ |  |
 | FrmMTiposDeCaja | Asociar imagen | — | ❌ |  |
-| frmMvaloresFijosxEmpaque | Tipo de caja, transportadora, componente de costo, costo | — | ❌ | Costos fijos por empaque; alimentan la liquidación del envío. |
+| frmMvaloresFijosxEmpaque | Tipo de caja, transportadora, componente de costo, costo | Maestro «Costos por empaque» | ⚠️ | Hecho el 2026-12-02; falta usarlo en la liquidación del envío. |
 | frmCajaPOD | Cajas POD: pisos, columnas, número de caja (crear e imprimir) | — | ❌ | Estructuras tipo estantería móvil (`t_ins_coordenadas_pods`). |
 | t_transportador | Transportador, NIT, estado, dirección, bodega, teléfonos 1 y 2 | Nombre · NIT · Activo · Dirección · Bodega · Teléfono 1 y 2 | ✅ |  |
 | t_transportador | Código de cuenta cliente, valor del acuerdo | Código de cuenta cliente · Valor del acuerdo | ✅ |  |

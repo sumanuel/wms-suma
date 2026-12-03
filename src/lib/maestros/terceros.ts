@@ -134,3 +134,82 @@ export const sedes: Maestro = {
   },
   mensajeDependientes: "No se puede eliminar: tiene facturas asociadas. Márcala como inactiva.",
 };
+
+// Ciudades y municipios con su código DANE (t_codigos_ciudad_dane): sirven para las guías y las tarifas de transporte.
+export const ciudades: Maestro = {
+  id: "ciudades",
+  modulo: "terceros",
+  ruta: "/terceros/ciudades",
+  entidad: "t_codigos_ciudad_dane",
+  singular: "ciudad",
+  plural: "ciudades",
+  genero: "la",
+  delegado: (db) => db.codigosCiudadDane as unknown as Delegado,
+  clave: { campo: "codigo_dane" },
+  campos: [
+    { nombre: "codigo_dane", etiqueta: "Código DANE", tipo: "texto", max: 50, requerido: true, soloCrear: true, ayuda: "No se puede cambiar después." },
+    { nombre: "ciudad", etiqueta: "Ciudad o municipio", tipo: "texto", max: 50, requerido: true },
+    { nombre: "depto", etiqueta: "Departamento", tipo: "texto", max: 50, requerido: true },
+    { nombre: "codigoc", etiqueta: "Código corto", tipo: "texto", max: 10 },
+  ],
+  columnas: [
+    { id: "dane", titulo: "Código DANE", campo: "codigo_dane", fija: true },
+    { id: "ciudad", titulo: "Ciudad", campo: "ciudad" },
+    { id: "depto", titulo: "Departamento", campo: "depto" },
+    { id: "corto", titulo: "Código corto", campo: "codigoc", oculta: true },
+  ],
+  busqueda: { texto: "Buscar por código, ciudad o departamento", campos: ["codigo_dane", "ciudad", "depto"] },
+  orden: { columna: "ciudad", dir: "asc" },
+  titulo: (f) => String(f.ciudad ?? f.codigo_dane),
+  descripcion: (f) => `${f.depto ?? ""} · DANE ${f.codigo_dane}`,
+};
+
+// Empleados de la bodega (templeados): pickeadores, empacadores y operarios. Solo los datos operativos; nómina y salud no se migran.
+export const empleados: Maestro = {
+  id: "empleados",
+  modulo: "terceros",
+  ruta: "/terceros/empleados",
+  entidad: "templeados",
+  singular: "empleado",
+  plural: "empleados",
+  genero: "el",
+  delegado: (db) => db.templeados as unknown as Delegado,
+  clave: { campo: "id", numerica: true, autogenerada: true },
+  campos: [
+    { nombre: "nombre", etiqueta: "Nombre", tipo: "texto", max: 50, requerido: true },
+    { nombre: "apellidos", etiqueta: "Apellidos", tipo: "texto", max: 50 },
+    { nombre: "cedula", etiqueta: "Cédula", tipo: "texto", max: 50 },
+    { nombre: "telefono", etiqueta: "Teléfono", tipo: "texto", max: 50 },
+    { nombre: "direccion", etiqueta: "Dirección", tipo: "texto", max: 50, ancho: 2 },
+    { nombre: "area", etiqueta: "Área", tipo: "texto", max: 25 },
+    { nombre: "turno", etiqueta: "Turno", tipo: "texto", max: 5 },
+    { nombre: "fechaingreso", etiqueta: "Fecha de ingreso", tipo: "fecha" },
+    { nombre: "estado", etiqueta: "Activo", tipo: "booleano" },
+  ],
+  valoresIniciales: { estado: true },
+  columnas: [
+    { id: "nombre", titulo: "Nombre", campo: "nombre", fija: true },
+    { id: "apellidos", titulo: "Apellidos", campo: "apellidos" },
+    { id: "cedula", titulo: "Cédula", campo: "cedula" },
+    { id: "area", titulo: "Área", campo: "area" },
+    { id: "turno", titulo: "Turno", campo: "turno" },
+    { id: "telefono", titulo: "Teléfono", campo: "telefono", oculta: true },
+    { id: "estado", titulo: "Estado", campo: "estado", etiqueta: (v) => (v === true ? { texto: "Activo", tono: "exito" } : { texto: "Inactivo", tono: "neutro" }) },
+  ],
+  busqueda: { texto: "Buscar por nombre o cédula", campos: ["nombre", "apellidos", "cedula"] },
+  filtros: [
+    {
+      id: "estado",
+      etiqueta: "Estado",
+      todos: "Activos e inactivos",
+      opciones: [
+        { valor: "1", etiqueta: "Solo activos", donde: { estado: true } },
+        { valor: "0", etiqueta: "Solo inactivos", donde: { estado: false } },
+      ],
+    },
+  ],
+  orden: { columna: "nombre", dir: "asc" },
+  titulo: (f) => [f.nombre, f.apellidos].filter(Boolean).join(" "),
+  descripcion: (f) => (f.cedula ? `Cédula ${f.cedula}` : ""),
+  mensajeDependientes: "No se puede eliminar: tiene zonas asignadas. Márcalo como inactivo.",
+};

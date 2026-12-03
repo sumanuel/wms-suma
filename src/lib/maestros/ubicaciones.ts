@@ -26,6 +26,8 @@ export const ubicaciones: Maestro = {
     { nombre: "cappeso", etiqueta: "Capacidad de peso", tipo: "decimal" },
     { nombre: "distanciaptoref", etiqueta: "Distancia al punto de referencia", tipo: "decimal" },
     { nombre: "tipo_producto", etiqueta: "Tipo de producto", tipo: "texto", max: 50 },
+    { nombre: "orden", etiqueta: "Orden en la ruta de picking", tipo: "entero", ayuda: "El picking recorre las ubicaciones de menor a mayor orden." },
+    { nombre: "seleccion", etiqueta: "Bloqueada", tipo: "booleano", ayuda: "Una ubicación bloqueada no recibe cajas: ni al moverlas, ni en pallets, ni en cargas de inventario." },
   ],
   columnas: [
     { id: "ubicacion", titulo: "Ubicación", campo: "ubicacion", fija: true },
@@ -34,6 +36,8 @@ export const ubicaciones: Maestro = {
     { id: "fila", titulo: "Fila", campo: "fila_piso" },
     { id: "columna", titulo: "Columna", campo: "columna_piso" },
     { id: "piso", titulo: "Nivel", campo: "piso" },
+    { id: "orden", titulo: "Orden de ruta", campo: "orden", alinear: "derecha" },
+    { id: "bloqueada", titulo: "Bloqueada", campo: "seleccion", etiqueta: (v) => (v === true ? { texto: "Bloqueada", tono: "aviso" } : { texto: "Libre", tono: "neutro" }) },
     { id: "rotacion", titulo: "Rotación", campo: "prioridadrotacion", oculta: true },
     { id: "capcubica", titulo: "Cap. cúbica", campo: "capcubica", alinear: "derecha", oculta: true },
     { id: "cappeso", titulo: "Cap. peso", campo: "cappeso", alinear: "derecha", oculta: true },

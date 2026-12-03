@@ -420,3 +420,10 @@ Probado en la demo: alta con contraseña temporal, cambio de perfil, restablecer
 
 Pendiente: eliminar usuarios/perfiles (hoy solo se desactivan), envío de la contraseña por correo (no hay correo saliente), política de caducidad de contraseñas, y teléfono, cargo y firma del usuario del sistema anterior.
 
+### 11.31 Maestros que faltaban
+
+Segunda brecha de `docs/comparacion-campos.md`, con el motor de maestros (se importan por planilla igual que los demás): **Ciudades** (`t_codigos_ciudad_dane`) y **Empleados** (`templeados`, solo datos operativos) como secciones de «Clientes y proveedores»; **Costos por empaque** (`t_ins_valoresfijosxempaque`, valida tipo de caja y transportador) en «Tipos de caja»; y en **Ubicaciones** los campos «Orden en la ruta de picking» y «Bloqueada» (esta ya la respetan la carga, el movimiento de cajas y los pallets).
+
+Probado en la demo: listas, alta de ciudad y de empleado, validación de caja inexistente en costos y las columnas nuevas de ubicaciones; datos de prueba borrados.
+
+Pendiente: **zonas** y **zonas por empleado** (clave compuesta que el motor aún no maneja), **motivos de rechazo** (no existe tabla; conviene diseñarlo junto con la calidad del lote), usar el código DANE en la guía y los costos por empaque en la liquidación del envío, y asignar pickeadores a zonas en el picking.

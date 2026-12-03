@@ -1,7 +1,7 @@
 import type { Maestro, ModuloMaestros } from "./tipos";
 import { bodegas } from "./bodegas";
-import { cajas } from "./cajas";
-import { clientes, sedes } from "./terceros";
+import { cajas, costosEmpaque } from "./cajas";
+import { ciudades, clientes, empleados, sedes } from "./terceros";
 import { tarifas, transportadores } from "./transporte";
 import { existenciasUbicacion, ubicaciones, ubicacionesFijas } from "./ubicaciones";
 
@@ -22,9 +22,17 @@ export const modulosMaestros: ModuloMaestros[] = [
     secciones: [
       { slug: "", titulo: "Clientes", maestro: clientes },
       { slug: "sedes", titulo: "Sedes y proveedores", maestro: sedes },
+      { slug: "ciudades", titulo: "Ciudades", maestro: ciudades },
+      { slug: "empleados", titulo: "Empleados", maestro: empleados },
     ],
   },
-  { modulo: "cajas", secciones: [{ slug: "", titulo: "Tipos de caja", maestro: cajas }] },
+  {
+    modulo: "cajas",
+    secciones: [
+      { slug: "", titulo: "Tipos de caja", maestro: cajas },
+      { slug: "costos", titulo: "Costos por empaque", maestro: costosEmpaque },
+    ],
+  },
   {
     modulo: "transporte",
     secciones: [
