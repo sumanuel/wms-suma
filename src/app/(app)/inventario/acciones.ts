@@ -24,6 +24,8 @@ export async function cambiarEstadoLote(idlote: number, _previo: EstadoCambioCal
       // queda en la auditoría.
       usuarioId: null,
       numControl: String(form.get("control") ?? ""),
+      autorizadoPor: usuario.nombre,
+      motivo: String(form.get("motivo") ?? ""),
     });
     await registrarCambio(db, {
       usuarioId: usuario.id,
@@ -31,7 +33,7 @@ export async function cambiarEstadoLote(idlote: number, _previo: EstadoCambioCal
       entidadId: `${lote.lote}|${lote.ean}`,
       accion: "editar",
       antes: { estado: r.anterior },
-      despues: { estado: r.nuevo, saldo: r.saldo, control: String(form.get("control") ?? "").trim() },
+      despues: { estado: r.nuevo, saldo: r.saldo, control: String(form.get("control") ?? "").trim(), motivo: r.motivo },
     });
   } catch (e) {
     if (e instanceof ErrorDeNegocio) return { error: e.message };

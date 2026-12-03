@@ -34,6 +34,7 @@ export default async function FichaLote({
     cajasDelLote(ctx.db, String(lote.lote), String(lote.ean)),
     searchParams,
   ]);
+  const motivos = new Map((await ctx.db.historiaStatusRechazo.findMany({ where: { id_historia_status_calidad: { in: historial.map((h) => h.id) } } })).map((m) => [m.id_historia_status_calidad, m.descripcion_status]));
   const puedeCambiar = tienePermiso(ctx, "inventario", "editar");
   const estado = lote.estado ? String(lote.estado) : null;
   const rechazado = (estado ?? "").trim().toLowerCase() === "rechazado";
@@ -88,12 +89,14 @@ export default async function FichaLote({
           <p className="px-5 py-6 text-[13.5px] text-gris-500">Todavía no tiene estados registrados.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
               <thead className="bg-[#fafaf8] text-xs text-gris-500">
                 <tr>
                   <th className="border-b border-linea px-4 py-2.5 font-medium">Fecha</th>
                   <th className="border-b border-linea px-4 py-2.5 font-medium">Estado</th>
                   <th className="border-b border-linea px-4 py-2.5 text-right font-medium">Saldo</th>
+                  <th className="border-b border-linea px-4 py-2.5 font-medium">Autorizó</th>
+                  <th className="border-b border-linea px-4 py-2.5 font-medium">Motivo</th>
                 </tr>
               </thead>
               <tbody>
@@ -104,6 +107,8 @@ export default async function FichaLote({
                       <Etiqueta tono={tonoEstado(h.estado)}>{h.estado ?? "—"}</Etiqueta>
                     </td>
                     <td className={`${celda} text-right tabular-nums`}>{formatear(normalizar(h.saldo))}</td>
+                    <td className={celda}>{h.autorizado_por ?? "—"}</td>
+                    <td className={celda}>{motivos.get(h.id) ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>

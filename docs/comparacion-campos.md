@@ -40,7 +40,7 @@ Ordenado por el efecto en la operación diaria (a mi criterio; conviene validarl
 
 1. ~~**Alta y edición de usuarios y perfiles en pantalla**~~ — **Hecho** (plan 11.30). _(Seguridad)_
 2. **Maestros sin pantalla** — **Hecho el 2026-12-02 (plan 11.31):** ciudades DANE, empleados, costos por empaque, orden de ruta y bloqueo de ubicación. **Pendiente:** zonas y zonas por empleado (clave compuesta, sin maestro propio) y motivos de rechazo (no hay tabla de motivos; va con la calidad del lote). _(Bodegas, Terceros, Cajas)_
-3. **Calidad del lote: quién autorizó y por qué se rechazó** — El historial no guarda usuario ni motivo; además falta liberar por rango de cajas y el alta/edición manual de un lote. _(Inventario)_
+3. **Calidad del lote** — **Hecho el 2026-12-03 (plan 11.32):** quién autorizó y motivo del rechazo. **Pendiente:** falta liberar por rango de cajas y el alta/edición manual de un lote. _(Inventario)_
 4. **Trazabilidad de una caja** — El movimiento se registra pero no se puede consultar la historia de una caja ni de un lote por referencia. _(Inventario)_
 5. **Registro sanitario, vigencia (días proveedor/CEDI) y volumetría del artículo** — Existen las columnas; no hay pantalla. Afectan el recibo (vida útil mínima) y la capacidad de las cajas. _(Artículos)_
 6. **Picking: método de asignación, varios pedidos por picking, meses límite y hoja impresa** — El original permitía elegir cómo asignar, consolidar pedidos y exigir vigencia mínima al cliente. _(Picking)_
@@ -206,8 +206,8 @@ Ordenado por el efecto en la operación diaria (a mi criterio; conviene validarl
 | frmMLotes | N° control de liberación | Control de liberación | ✅ |  |
 | frmMLotes | Estado de calidad (Aprobado/Cuarentena/Rechazado) | Calidad + cambiar estado | ✅ |  |
 | frmMLotes | Lote sin control de vencimiento (confirmacertif) | Solo se asigna sin mostrarlo | ⚠️ | Recepción y carga lo marcan solos; no se ve ni se cambia. |
-| frmMLotes | Usuario autorizado del cambio de estado | — | ❌ | El historial muestra fecha, estado y saldo, no quién autorizó. |
-| frmMLotes | Motivo de rechazo (`t_historia_status_rechazo`) | — | ❌ | Al rechazar no se pide ni guarda el motivo. |
+| frmMLotes | Usuario autorizado del cambio de estado | Historial: columna «Autorizó» | ✅ | Hecho el 2026-12-03 (plan 11.32). |
+| frmMLotes | Motivo de rechazo (`t_historia_status_rechazo`) | Motivo obligatorio al rechazar | ⚠️ | Texto libre (hasta 100); no hay maestro de motivos. |
 | frmMLotes | Agregar / modificar / borrar un lote a mano | Los lotes nacen en recepción o carga inicial | ⚠️ | No hay alta ni edición manual (p. ej. corregir vencimiento). |
 | frmMLotes | Imprimir status del lote | — | ❌ |  |
 | frmMLotes | Descriptores del lote | — | ❌ |  |
@@ -474,7 +474,7 @@ Ordenado por el efecto en la operación diaria (a mi criterio; conviene validarl
 | Seguridad | Cambiar contraseña / restablecer | Cambio obligatorio al primer ingreso; restablecer por script | ⚠️ |  |
 | Seguridad | Teléfono, cargo, firma digital (imgfirma), fecha de vencimiento del usuario, empresa (codcia) | — | ❌ | La firma se usa en documentos autorizados. |
 | Seguridad | Firmas autorizadas (frmCFirmaAutorizada) | — | ❌ |  |
-| Seguridad | Motivos de rechazo (maestro) | — | ❌ | Ver Lotes: el motivo no se pide. |
+| Seguridad | Motivos de rechazo (maestro) | Motivo en texto libre | ⚠️ | Sin catálogo de motivos. |
 | Seguridad | Descripciones por grupo (t_ins_descripciones) | — | ❌ |  |
 | Seguridad | Envío de correos (EnviarCorreo/EMail, frmCompartirEnlace) | — | ❌ | No hay correo saliente. |
 | Seguridad | Menú / Inicio con procesos y bodega/usuario/tipo de orden | Inicio y menú por permisos | ⚠️ |  |

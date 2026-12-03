@@ -20,11 +20,14 @@ const igual = (a: string | null | undefined, b: string) => (a ?? "").trim().toLo
  */
 export async function cambiarEstadoCalidad(
   db: Db,
-  p: { lote: string; ean: string; estado: EstadoCalidad; usuarioId: number | null; numControl: string },
+  p: { lote: string; ean: string; estado: EstadoCalidad; usuarioId: number | null; numControl: string; autorizadoPor: string; motivo?: string },
 ) {
   if (!ESTADOS_CALIDAD.includes(p.estado)) throw new ErrorDeNegocio("El estado no es válido.");
   const numControl = p.numControl.trim();
   if (!numControl) throw new ErrorDeNegocio("Debe ingresar un número de control de liberación.");
+  const motivo = (p.motivo ?? "").trim().replace(/\s+/g, " ");
+  if (p.estado === "Rechazado" && !motivo) throw new ErrorDeNegocio("Escribe el motivo del rechazo.");
+  if (motivo.length > 100) throw new ErrorDeNegocio("El motivo admite hasta 100 caracteres.");
   if (numControl.length > 20) throw new ErrorDeNegocio("El número de control de liberación admite hasta 20 caracteres.");
 
   return db.$transaction(async (tx) => {
@@ -47,10 +50,13 @@ export async function cambiarEstadoCalidad(
       where: { loteproveedor_codean: { loteproveedor: p.lote, codean: p.ean } },
       data: { numcontrolliberacion: numControl },
     });
-    await tx.historiaStatusCalidad.create({
-      data: { lote: p.lote, productoean: p.ean, fecha_registro: new Date(), estado: p.estado, id_usuario: p.usuarioId ?? 0, saldo },
+    const h = await tx.historiaStatusCalidad.create({
+      data: { lote: p.lote, productoean: p.ean, fecha_registro: new Date(), estado: p.estado, id_usuario: p.usuarioId ?? 0, saldo, autorizado_por: p.autorizadoPor.slice(0, 80) },
     });
+    if (p.estado === "Rechazado") {
+      await tx.historiaStatusRechazo.create({ data: { id_historia_status_calidad: h.id, descripcion_status: motivo, id_lote: p.lote, codean: p.ean, fecha_reg_falla: new Date() } });
+    }
     await tx.entradasRas.updateMany({ where: { lote_orden: p.lote, producto: p.ean }, data: { operadorras: p.estado } });
-    return { anterior: actual, nuevo: p.estado, saldo };
+    return { anterior: actual, nuevo: p.estado, saldo, motivo: p.estado === "Rechazado" ? motivo : null };
   });
 }

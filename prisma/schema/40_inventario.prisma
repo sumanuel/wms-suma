@@ -21,6 +21,7 @@ model HistoriaStatusCalidad {
   estado                            String? @db.VarChar(20)
   id_usuario                        Int
   saldo                             Decimal? @db.Decimal(16, 4)
+  autorizado_por                    String? @db.VarChar(80)
   rel_t_maestro_lote_pt_1           MaestroLotePt @relation("fk_t_historia_status_calidad_maestro_lote_pt", fields: [lote, productoean], references: [loteproveedor, codean], onDelete: NoAction, onUpdate: NoAction, map: "fk_t_historia_status_calidad_maestro_lote_pt")
   hijos_t_historia_status_rechazo_1 HistoriaStatusRechazo[] @relation("fk_t_historia_status_rechazo")
   @@index([lote, productoean], map: "ix_t_historia_status_calidad_lote_productoean")

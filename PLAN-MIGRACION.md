@@ -427,3 +427,10 @@ Segunda brecha de `docs/comparacion-campos.md`, con el motor de maestros (se imp
 Probado en la demo: listas, alta de ciudad y de empleado, validación de caja inexistente en costos y las columnas nuevas de ubicaciones; datos de prueba borrados.
 
 Pendiente: **zonas** y **zonas por empleado** (clave compuesta que el motor aún no maneja), **motivos de rechazo** (no existe tabla; conviene diseñarlo junto con la calidad del lote), usar el código DANE en la guía y los costos por empaque en la liquidación del envío, y asignar pickeadores a zonas en el picking.
+
+### 11.32 Calidad del lote: quién autorizó y motivo del rechazo (2026-12-03)
+
+- Migración `20261203100000_calidad_autoriza`: columna `autorizado_por` en `t_historia_status_calidad` (el `id_usuario` legado es numérico y los usuarios nuevos no lo tienen).
+- Cada cambio de estado guarda el nombre de quien lo hizo; al rechazar, el motivo (obligatorio, hasta 100 caracteres) se guarda en `t_historia_status_rechazo`.
+- La ficha del lote muestra «Autorizó» y «Motivo» en el historial.
+- Pendiente: catálogo de motivos, liberar por rango de cajas, alta/edición manual de lotes.
