@@ -1,13 +1,16 @@
-import { Etiqueta } from "@/components/ui";
+import Link from "next/link";
+import { Plus } from "lucide-react";
+import { Etiqueta, clasesBoton } from "@/components/ui";
 import { Listado } from "@/components/listado/listado";
-import { requerirPermiso } from "@/lib/dal";
+import { requerirPermiso, tienePermiso } from "@/lib/dal";
 import type { Busqueda, Definicion } from "@/lib/listados";
 import type { Prisma } from "@/generated/prisma/client";
 
 type Fila = Prisma.UsuarioGetPayload<{ include: { perfil: true } }>;
 
 export default async function Usuarios({ searchParams }: { searchParams: Promise<Busqueda> }) {
-  const { db } = await requerirPermiso("seguridad", "ver");
+  const ctx = await requerirPermiso("seguridad", "ver");
+  const { db } = ctx;
   const definicion: Definicion<Fila, Prisma.UsuarioOrderByWithRelationInput> = {
     id: "usuarios",
     titulo: "Usuarios",
@@ -28,6 +31,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
     ],
     orden: { columna: "nombre", dir: "asc" },
     claveFila: (u) => u.id,
+    enlace: (u) => `/seguridad/${u.id}`,
     columnas: [
       { id: "nombre", titulo: "Nombre", fija: true, valor: (u) => u.nombre, ordenar: (d) => ({ nombre: d }) },
       { id: "email", titulo: "Correo", valor: (u) => u.email, ordenar: (d) => ({ email: d }) },
@@ -51,5 +55,13 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
       return { filas, total };
     },
   };
-  return <Listado definicion={definicion} busqueda={searchParams} />;
+  return (
+    <Listado
+      definicion={definicion}
+      busqueda={searchParams}
+      acciones={tienePermiso(ctx, "seguridad", "crear") ? (
+        <Link href="/seguridad/nuevo" className={clasesBoton("primario")}><Plus className="size-4" aria-hidden />Nuevo usuario</Link>
+      ) : null}
+    />
+  );
 }

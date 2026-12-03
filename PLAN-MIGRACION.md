@@ -410,3 +410,13 @@ Probado: plantilla predeterminada igual a la anterior, guardar una propia y ver 
 
 Pendiente: **vista previa gráfica** de la etiqueta (hoy se ve el texto ZPL; una vista gráfica pediría un servicio externo o un renderizador propio), plantillas distintas por **impresora o tamaño de etiqueta**, importar las plantillas del sistema anterior (`tbltextoimprimezpl`), historial de versiones de la plantilla, y copias por etiqueta (`^PQ`) como dato.
 
+### 11.30 Usuarios y perfiles en pantalla
+
+Cierra la primera brecha de `docs/comparacion-campos.md`: un administrador del cliente ya no depende de scripts. En `/seguridad` (usuarios) y `/seguridad/perfiles`: **nuevo usuario** (correo, nombre, perfil; se genera una contraseña temporal que se muestra una sola vez y debe cambiarse al ingresar), **editar** (nombre, perfil, activo), **restablecer contraseña** (temporal nueva, desbloqueo y cierre de sesiones abiertas) y **nuevo/editar perfil** con matriz de permisos por módulo y acción. Lógica en `lib/seguridad/servicio.ts`; permisos `seguridad.crear` / `seguridad.editar`; cada cambio queda en la auditoría (sin contraseñas).
+
+Reglas: correo único; nadie se desactiva a sí mismo ni se restablece su contraseña desde su ficha; siempre queda un administrador activo (usuario y perfil); un perfil con usuarios activos no se desactiva; editar/crear/eliminar/exportar exige poder ver el módulo; el perfil Administrador no se edita en permisos.
+
+Probado en la demo: alta con contraseña temporal, cambio de perfil, restablecer, perfil nuevo (con el error de «editar sin ver»), y bloqueo al intentar quitarle el perfil al único administrador. Los datos de prueba se borraron.
+
+Pendiente: eliminar usuarios/perfiles (hoy solo se desactivan), envío de la contraseña por correo (no hay correo saliente), política de caducidad de contraseñas, y teléfono, cargo y firma del usuario del sistema anterior.
+

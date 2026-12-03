@@ -1,13 +1,16 @@
-import { Etiqueta } from "@/components/ui";
+import Link from "next/link";
+import { Plus } from "lucide-react";
+import { Etiqueta, clasesBoton } from "@/components/ui";
 import { Listado } from "@/components/listado/listado";
-import { requerirPermiso } from "@/lib/dal";
+import { requerirPermiso, tienePermiso } from "@/lib/dal";
 import type { Busqueda, Definicion } from "@/lib/listados";
 import type { Prisma } from "@/generated/prisma/client";
 
 type Fila = Prisma.PerfilGetPayload<{ include: { _count: { select: { permisos: true; usuarios: true } } } }>;
 
 export default async function Perfiles({ searchParams }: { searchParams: Promise<Busqueda> }) {
-  const { db } = await requerirPermiso("seguridad", "ver");
+  const ctx = await requerirPermiso("seguridad", "ver");
+  const { db } = ctx;
   const definicion: Definicion<Fila, Prisma.PerfilOrderByWithRelationInput> = {
     id: "perfiles",
     titulo: "Perfiles",
@@ -17,6 +20,7 @@ export default async function Perfiles({ searchParams }: { searchParams: Promise
     busqueda: "Buscar por nombre de perfil",
     orden: { columna: "nombre", dir: "asc" },
     claveFila: (p) => p.id,
+    enlace: (p) => `/seguridad/perfiles/${p.id}`,
     columnas: [
       { id: "nombre", titulo: "Perfil", fija: true, valor: (p) => p.nombre, ordenar: (d) => ({ nombre: d }) },
       { id: "descripcion", titulo: "Descripción", valor: (p) => p.descripcion },
@@ -49,5 +53,13 @@ export default async function Perfiles({ searchParams }: { searchParams: Promise
       return { filas, total };
     },
   };
-  return <Listado definicion={definicion} busqueda={searchParams} />;
+  return (
+    <Listado
+      definicion={definicion}
+      busqueda={searchParams}
+      acciones={tienePermiso(ctx, "seguridad", "crear") ? (
+        <Link href="/seguridad/perfiles/nuevo" className={clasesBoton("primario")}><Plus className="size-4" aria-hidden />Nuevo perfil</Link>
+      ) : null}
+    />
+  );
 }
